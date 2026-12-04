@@ -159,12 +159,11 @@ python3 -B "$PS5CEMU_ROOT/tools/render-pad-art.py" "$PS5CEMU_ROOT/port/ui/dualse
 cp "$PS5CEMU_ROOT/port/ui/CC-BY-3.0-Zacksly.txt" "$ui/"
 # the consoles' marks: RetroArch's XMB Monochrome icons (CC BY 4.0, its licence beside them; tools/render-console-icons.py)
 mkdir -p "$ui/consoles"
-cp "$PS5CEMU_ROOT"/port/ui/consoles/*.png "$ui/consoles/"
+cp "$PS5CEMU_ROOT"/port/ui/consoles/wiiu.png "$PS5CEMU_ROOT"/port/ui/consoles/wiiu-small.png "$ui/consoles/"
 cp "$PS5CEMU_ROOT/port/ui/CC-BY-4.0-RetroArch.txt" "$ui/"
 cp "$PS5CEMU_ROOT/port/ui/fonts/lexend.sdf" "$PS5CEMU_ROOT"/port/ui/fonts/Lexend-*.ttf "$PS5CEMU_ROOT/tools/fonts/OFL.txt" "$ui/fonts/"
 cp "$PS5CEMU_ROOT"/port/frontend/ui/sounds/*.wav "$ui/sounds/"
-cp "$work/icons/ui/icons/ps5cemu-72.tga" "$work/icons/ui/icons/azahar-72.tga" "$work/icons/ui/icons/melonds-72.tga" \
-    "$work/icons/ui/icons/eden-72.tga" "$ui/icons/"
+cp "$work/icons/ui/icons/ps5cemu-72.tga" "$ui/icons/"
 
 # Cemu's read-only data: game profiles, and the Wii U's system fonts games draw text with.
 mkdir -p "$app/assets/cemu/resources"
@@ -192,9 +191,7 @@ done
 # how games run, from the owner's statuses, for a console that has not fetched the site's yet
 # (app/compatibility.h, tools/compat_feed.py)
 python3 -B "$PS5CEMU_ROOT/tools/compat_feed.py" --out "$app/assets/compatibility.json"
-# the 3DS side's border themes (tools/render-borders.py, committed)
-mkdir -p "$app/assets/borders"
-cp "$PS5CEMU_ROOT"/port/azahar/borders/*.png "$app/assets/borders/"
+# A Wii U-only package does not stage 3DS border artwork.
 cp -a "$deps/Cemu/bin/resources/sharedFonts" "$app/assets/cemu/resources/"
 
 # The Switch side's program (tools/build-eden.sh): ProsperoEdenX's eboot.bin and the files it reads
