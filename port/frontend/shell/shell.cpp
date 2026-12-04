@@ -1783,9 +1783,9 @@ namespace ps5shell
 			// and the Timeline, a stop of its own after the last side (6.0)
 			int order[kSides + 1];
 			int shown = 0, anchor = 0;
-			const int anchorBar = m_onBar && (m_barFocus < kSides || m_barFocus == kTimelineBar) ? m_barFocus
-								  : m_timelineStop											  ? kTimelineBar
-																							  : BarIndex(m_side);
+			const int anchorBar = IsWiiU() ? BarIndex(m_side) :
+								  m_onBar && (m_barFocus < kSides || m_barFocus == kTimelineBar) ? m_barFocus
+								  : m_timelineStop ? kTimelineBar : BarIndex(m_side);
 			for (int i = 0; i < kSides; i++)
 			{
 				if (!SideShown(BarSide(i)))
