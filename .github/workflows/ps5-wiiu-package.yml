@@ -29,11 +29,11 @@ jobs:
             libvulkan-dev nlohmann-json3-dev zlib1g-dev
 
       - name: Install Python build tools
-        run: python3 -m pip install --break-system-packages meson mako packaging pillow
+        run: python3 -m pip install --break-system-packages meson mako packaging pillow numpy
 
       - name: Generate Wii U app artwork
         run: |
-          python3 tools/generate-wiiu-artwork.py
+          python3 tools/render-presentation.py sce_sys
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add sce_sys/icon0.png sce_sys/pic0.dds sce_sys/pic1.dds sce_sys/pic01.dds
