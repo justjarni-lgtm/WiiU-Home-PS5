@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// PS5-ECAM: the Library, where every side opens, the launcher's one layout (Meyer Oscar's, 6.11).
+// PS5-ECAM: the Library. Wii U opens as a cover-tile menu; other sides keep the shared list layout.
 // Recently played first: the side's games by when they were last played, a row of their box art under
 // Today, This week and Earlier, the focused one's name, play time, when it was played and its update
 // under the row. Then the Library: Sort (Square) and Search (Triangle), its filters with their counts
@@ -596,7 +596,7 @@ namespace ps5shell
 				break;
 			case Button::Down: move(at + (IsWiiU() ? kWiiUColumns : 1)); break;
 			case Button::Left:
-				if (IsWiiU() && at > 0) move(at - 1); else m_feedback.Play(ui::Cue::Edge, press.repeat);
+				if (IsWiiU() && at > 0 && at / kWiiUColumns == (at - 1) / kWiiUColumns) move(at - 1); else m_feedback.Play(ui::Cue::Edge, press.repeat);
 				break;
 			case Button::Right:
 				if (IsWiiU() && at + 1 < total && at / kWiiUColumns == (at + 1) / kWiiUColumns) move(at + 1); else m_feedback.Play(ui::Cue::Edge, press.repeat);
