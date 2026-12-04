@@ -129,6 +129,7 @@ PY
 # (tools/render-presentation.py renders sce_sys/pic0.dds), in the form the boilerplate checks
 cp "$PS5CEMU_ROOT/sce_sys/pic0.dds" "$app/sce_sys/pic0.dds"
 cp "$PS5CEMU_ROOT/sce_sys/pic0.dds" "$app/sce_sys/pic1.dds"
+cp "$PS5CEMU_ROOT/sce_sys/pic01.dds" "$app/sce_sys/pic01.dds"
 bash "$boilerplate/tools/validate-assets.sh" "$app/sce_sys" >/dev/null
 
 # The /data helper elfldr runs when the HEN does not jailbreak PS5Cemu (port/ps5/privilege.h).
