@@ -902,10 +902,19 @@ namespace ps5shell
 					y - (height - 350.0f) * 0.5f, width, height};
 				Glass(canvas, tile, 22, focused ? Surface2() : Surface(), focused ? 1.0f : 0.72f);
 				if (focused || mix > 0.002f) Focus(tile, 22);
-				const float artHeight = 270.0f * scale;
-				const Box cover = CoverBox(g, tile.CentreX() - 112.0f * scale,
-					tile.y + 306.0f * scale, artHeight, 224.0f * scale);
-				DrawCover(canvas, g, cover.Offset((224.0f * scale - cover.w) * 0.5f, 0), focused, 0);
+				// Cemu's per-title icon is the Wii U channel artwork; box art is only the fallback.
+				const std::string iconPath = IconOf(g);
+				const ui::Picture* channel = iconPath.empty() ? nullptr : &m_images->Get(iconPath);
+				const Box iconBox{tile.CentreX() - 100.0f * scale, tile.y + 34.0f * scale,
+					200.0f * scale, 200.0f * scale};
+				if (channel && channel->texture && channel->width > 0 && channel->height > 0)
+					canvas.ImageCover(channel->texture, channel->width, channel->height, iconBox, 14.0f * scale);
+				else
+				{
+					const Box cover = CoverBox(g, tile.CentreX() - 112.0f * scale,
+						tile.y + 306.0f * scale, 270.0f * scale, 224.0f * scale);
+					DrawCover(canvas, g, cover.Offset((224.0f * scale - cover.w) * 0.5f, 0), focused, 0);
+				}
 				canvas.Text(Style({21, ui::Weight::SemiBold, 1.0f}), tile.x + 14,
 					tile.Bottom() - 36.0f * scale, g.entry.game.name, kText, tile.w - 28, 1);
 			}
