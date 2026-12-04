@@ -972,7 +972,7 @@ namespace ps5shell
 		else
 		{
 			// where in the list the page is: a thin bar at the right, while it has more than is seen
-			const float content = total * kListPitch;
+			const float content = IsWiiU() ? std::ceil((float)total / kWiiUColumns) * kWiiUTilePitch : total * kListPitch;
 			if (total > 0 && content > view + 1 && view > 80)
 			{
 				const float seen = std::clamp(scroll + viewTop - listTop, 0.0f, content - view);
