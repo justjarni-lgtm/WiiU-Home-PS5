@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Build the Wii U-capable launcher package for ShadowPlus. Other emulator runtimes are
+# Build the dedicated Wii U-only launcher package. Other emulator runtimes are
 # intentionally omitted: this build is focused on the launcher and its built-in Cemu/Wii U side.
-name: PS5 Wii U package
+name: PS5 Wii U-only package
 
 on:
+  push:
+    branches: [wii-u-modern-theme]
   workflow_dispatch:
 
 permissions:
@@ -32,10 +34,10 @@ jobs:
       - name: Build Wii U-capable PS5 package
         run: make release CORES=none JOBS=2
 
-      - name: Upload ShadowPlus package
+      - name: Upload Wii U-only package
         uses: actions/upload-artifact@v4
         with:
-          name: ShadowPlus-WiiU-PS5-PPSA99360
+          name: WiiU-Only-PS5-PPSA99360
           path: dist/PS5-ECAM-v*.zip
           if-no-files-found: error
           retention-days: 14
