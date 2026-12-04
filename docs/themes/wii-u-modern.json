@@ -1,0 +1,26 @@
+{
+  "name": "Wii U Modern",
+  "base": "light",
+  "colours": {
+    "ink-0": "#e8edf4",
+    "ink-1": "#f7f9fc",
+    "ink-2": "#dce4ee",
+    "glass": "#ffffffd9",
+    "glass-2": "#ffffffff",
+    "glass-edge": "#ffffffcc",
+    "line": "#17385b24",
+    "scrim": "#07142680",
+    "text": "#10243b",
+    "text-2": "#29445fce",
+    "text-3": "#49627d9c",
+    "wiiu": "#42a5f5",
+    "wiiu-strong": "#1976d2",
+    "wiiu-ink": "#08213a",
+    "focus": "#075db5",
+    "good": "#168b68",
+    "warn": "#a96500",
+    "bad": "#c43e4a"
+  },
+  "corners": 1.18,
+  "motif": "side"
+}

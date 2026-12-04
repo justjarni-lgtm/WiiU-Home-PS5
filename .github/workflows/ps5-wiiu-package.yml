@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Build the Wii U-capable launcher package for ShadowPlus. Other emulator runtimes are
+# intentionally omitted: this build is focused on the launcher and its built-in Cemu/Wii U side.
+name: PS5 Wii U package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang-18 lld-18 llvm-18 llvm-18-tools llvm-18-dev libclang-18-dev \
+            libclc-18-dev libllvmspirvlib-18-dev llvm-spirv-18 spirv-tools \
+            cmake ninja-build git make python3 python3-pip pkg-config rsync flex \
+            glslang-tools libarchive-dev libzip-dev libzstd-dev libssl-dev libfmt-dev \
+            libvulkan-dev nlohmann-json3-dev zlib1g-dev
+
+      - name: Install Python build tools
+        run: python3 -m pip install --break-system-packages meson mako packaging
+
+      - name: Build Wii U-capable PS5 package
+        run: make release CORES=none JOBS=2
+
+      - name: Upload ShadowPlus package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShadowPlus-WiiU-PS5-PPSA99360
+          path: dist/PS5-ECAM-v*.zip
+          if-no-files-found: error
+          retention-days: 14

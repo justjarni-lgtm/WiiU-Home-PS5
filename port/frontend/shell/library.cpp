@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// PS5-ECAM: the Library, where every side opens, the launcher's one layout (Meyer Oscar's, 6.11).
+// PS5-ECAM: the Library. Wii U opens as a cover-tile menu; other sides keep the shared list layout.
 // Recently played first: the side's games by when they were last played, a row of their box art under
 // Today, This week and Earlier, the focused one's name, play time, when it was played and its update
 // under the row. Then the Library: Sort (Square) and Search (Triangle), its filters with their counts
@@ -44,6 +44,8 @@ namespace ps5shell
 		constexpr int kRecentMost = 8;
 		constexpr float kRecentTop = 224, kRecentHeight = 300, kRecentGap = 24;
 		constexpr float kListPitch = 104;
+		constexpr int kWiiUColumns = 4;
+		constexpr float kWiiUTilePitch = 386.0f;
 
 		int StatusRank(const ps5compat::Report* report)
 		{
@@ -120,6 +122,7 @@ namespace ps5shell
 
 	int Shell::LibraryTop() const
 	{
+		if (IsWiiU()) return m_settings.ui.libraryFilters ? 1 : 2;
 		return !m_recent.empty() ? 0 : m_settings.ui.libraryFilters ? 1 : 2;
 	}
 
@@ -586,14 +589,18 @@ namespace ps5shell
 			switch (b)
 			{
 			case Button::Up:
-				if (at > 0)
-					move(at - 1);
-				else if (top < 2)
-					zone(filters ? 1 : 0);
-				else
-					FocusBar();
+				if (IsWiiU() && at >= kWiiUColumns) move(at - kWiiUColumns);
+				else if (!IsWiiU() && at > 0) move(at - 1);
+				else if (top < 2) zone(filters ? 1 : 0);
+				else FocusBar();
 				break;
-			case Button::Down: move(at + 1); break;
+			case Button::Down: move(at + (IsWiiU() ? kWiiUColumns : 1)); break;
+			case Button::Left:
+				if (IsWiiU() && at > 0 && at / kWiiUColumns == (at - 1) / kWiiUColumns) move(at - 1); else m_feedback.Play(ui::Cue::Edge, press.repeat);
+				break;
+			case Button::Right:
+				if (IsWiiU() && at + 1 < total && at / kWiiUColumns == (at + 1) / kWiiUColumns) move(at + 1); else m_feedback.Play(ui::Cue::Edge, press.repeat);
+				break;
 			default: break;
 			}
 		}
@@ -633,7 +640,7 @@ namespace ps5shell
 		const int side = SideIndex();
 		const int offset = ArticTiles();
 		const int total = (int)m_shelf.size() + offset;
-		const bool recent = !m_recent.empty(), filters = m_settings.ui.libraryFilters;
+		const bool recent = !IsWiiU() && !m_recent.empty(), filters = m_settings.ui.libraryFilters;
 		m_libraryZone = std::max(m_libraryZone, LibraryTop());
 		const float headTop = recent ? 590.0f : 132.0f, filterTop = headTop + 58, listTop = filterTop + (filters ? 76 : 8);
 		const int game = LibraryGame();
@@ -646,7 +653,7 @@ namespace ps5shell
 			target = 0;
 		else
 		{
-			const float rowTop = listTop + m_libraryIndex * kListPitch, rowBottom = rowTop + kListPitch - 12;
+			const float rowTop = listTop + (IsWiiU() ? (m_libraryIndex / kWiiUColumns) * kWiiUTilePitch : m_libraryIndex * kListPitch), rowBottom = rowTop + (IsWiiU() ? 350.0f : kListPitch - 12);
 			if (rowBottom - target > 960)
 				target = rowBottom - 960;
 			if (rowTop - target < 196)
@@ -861,44 +868,75 @@ namespace ps5shell
 			}
 		}
 
-		// the list
-		if (total == 0)
+		// Wii U gets a cover-first tile shelf; every other system keeps the established list.
+		if (IsWiiU())
 		{
-			const int filter = LibraryFilter();
-			canvas.Text(Style(kBodyStyle), kSafeX, listTop + 10,
-				!m_search.empty() ? TrF("Nothing matches “{0}”. Circle clears the search.", m_search) :
-				m_scanning		  ? std::string(Tr("Looking for games…")) :
-				filter == 2		  ? std::string(Tr("Press Options on a game and choose Favourite to add it here.")) :
-				filter			  ? std::string(Tr("All shows every game.")) :
-									std::string(Tr("No games yet. See Settings > Game files.")),
-				Secondary(), 1200, 2);
-		}
-		for (int index = 0; index < total; index++)
-		{
-			const float rowTop = listTop + index * kListPitch;
-			if (rowTop - scroll > 1080 || rowTop + kListPitch - scroll < 116)
-				continue;
-			const bool focused = !m_onBar && m_libraryZone == 2 && index == m_libraryIndex;
-			// a row each: a small cover, the name, play time and when it was played, how it runs
-			const Box row{kSafeX, rowTop, 1920 - 2 * kSafeX - 40, kListPitch - 12};
-			Glass(canvas, row, kRadiusCard, focused ? Surface2() : Surface(), focused ? 1.0f : 0.6f);
-			if (focused)
-				Focus(row, kRadiusCard, index < offset ? kN3ds : 0);
-			if (index < offset)
+			if (total == 0)
 			{
-				// Artic Base: a game from your 3DS
-				canvas.Text(Style({26, ui::Weight::SemiBold, 1.0f}), row.x + 124, row.y + 18, Tr("Play from your 3DS"), kText, 1000, 1);
-				canvas.Text(Style({21, ui::Weight::Regular, 1.0f}), row.x + 124, row.y + 54, Tr("Artic Base, over your network"), Secondary(), 1000, 1);
-				continue;
+				const int filter = LibraryFilter();
+				canvas.Text(Style(kBodyStyle), kSafeX, listTop + 10,
+					!m_search.empty() ? TrF("Nothing matches “{0}”. Circle clears the search.", m_search) :
+					m_scanning ? Tr("Looking for games…") :
+					filter == 2 ? Tr("Press Options on a game and choose Favourite to add it here.") :
+					filter ? Tr("All shows every game.") : Tr("No games yet. See Settings > Game files."),
+					Secondary(), 1200, 2);
 			}
-			Game& g = m_games[m_shelf[index - offset]];
-			const Box cover = CoverBox(g, row.x + 14, row.Bottom() - 10, row.h - 20, 90);
-			DrawCover(canvas, g, cover.Offset((90 - cover.w) * 0.5f, 0), false, 0);
-			canvas.Text(Style({26, ui::Weight::SemiBold, 1.0f}), row.x + 124, row.y + 18, g.entry.game.name, kText, 1000, 1);
-			const std::string facts = Facts({Played(g), LastPlayedWords(g.entry.lastPlayed)});
-			canvas.Text(Style({21, ui::Weight::Regular, 1.0f}), row.x + 124, row.y + 54, facts.empty() ? Byline(g) : facts, Secondary(), 1000, 1);
-			if (g.report)
-				Chip(canvas, row.Right() - 260, row.CentreY() - 17, TrC("status", g.report->status), ps5compat::Kind(g.report->status), 34);
+			const float gap = 22.0f;
+			const float tileWidth = (1920.0f - 2 * kSafeX - 3 * gap) / kWiiUColumns;
+			for (int index = 0; index < total; index++)
+			{
+				const int rowIndex = index / kWiiUColumns, column = index % kWiiUColumns;
+				const float y = listTop + rowIndex * kWiiUTilePitch;
+				if (y - scroll > 1080 || y + 350 - scroll < 116) continue;
+				const Box tile{kSafeX + column * (tileWidth + gap), y, tileWidth, 350};
+				const bool focused = !m_onBar && m_libraryZone == 2 && index == m_libraryIndex;
+				Glass(canvas, tile, 22, focused ? Surface2() : Surface(), focused ? 1.0f : 0.72f);
+				if (focused) Focus(tile, 22);
+				if (index < offset)
+				{
+					canvas.Text(Style({23, ui::Weight::SemiBold, 1.0f}), tile.x + 18, tile.y + 150, Tr("Play from your 3DS"), kText, tile.w - 36, 2);
+					continue;
+				}
+				Game& g = m_games[m_shelf[index - offset]];
+				const Box cover = CoverBox(g, tile.CentreX() - 112, tile.y + 306, 270, 224);
+				DrawCover(canvas, g, cover.Offset((224 - cover.w) * 0.5f, 0), focused, 0);
+				canvas.Text(Style({21, ui::Weight::SemiBold, 1.0f}), tile.x + 14, tile.Bottom() - 36, g.entry.game.name, kText, tile.w - 28, 1);
+			}
+		}
+		else
+		{
+			if (total == 0)
+			{
+				const int filter = LibraryFilter();
+				canvas.Text(Style(kBodyStyle), kSafeX, listTop + 10,
+					!m_search.empty() ? TrF("Nothing matches “{0}”. Circle clears the search.", m_search) :
+					m_scanning ? Tr("Looking for games…") :
+					filter == 2 ? Tr("Press Options on a game and choose Favourite to add it here.") :
+					filter ? Tr("All shows every game.") : Tr("No games yet. See Settings > Game files."),
+					Secondary(), 1200, 2);
+			}
+			for (int index = 0; index < total; index++)
+			{
+				const float rowTop = listTop + index * kListPitch;
+				if (rowTop - scroll > 1080 || rowTop + kListPitch - scroll < 116) continue;
+				const bool focused = !m_onBar && m_libraryZone == 2 && index == m_libraryIndex;
+				const Box row{kSafeX, rowTop, 1920 - 2 * kSafeX - 40, kListPitch - 12};
+				Glass(canvas, row, kRadiusCard, focused ? Surface2() : Surface(), focused ? 1.0f : 0.6f);
+				if (focused) Focus(row, kRadiusCard, index < offset ? kN3ds : 0);
+				if (index < offset)
+				{
+					canvas.Text(Style({26, ui::Weight::SemiBold, 1.0f}), row.x + 124, row.y + 18, Tr("Play from your 3DS"), kText, 1000, 1);
+					canvas.Text(Style({21, ui::Weight::Regular, 1.0f}), row.x + 124, row.y + 54, Tr("Artic Base, over your network"), Secondary(), 1000, 1);
+					continue;
+				}
+				Game& g = m_games[m_shelf[index - offset]];
+				const Box cover = CoverBox(g, row.x + 14, row.Bottom() - 10, row.h - 20, 90);
+				DrawCover(canvas, g, cover.Offset((90 - cover.w) * 0.5f, 0), false, 0);
+				canvas.Text(Style({26, ui::Weight::SemiBold, 1.0f}), row.x + 124, row.y + 18, g.entry.game.name, kText, 1000, 1);
+				const std::string facts = Facts({Played(g), LastPlayedWords(g.entry.lastPlayed)});
+				canvas.Text(Style({21, ui::Weight::Regular, 1.0f}), row.x + 124, row.y + 54, facts.empty() ? Byline(g) : facts, Secondary(), 1000, 1);
+				if (g.report) Chip(canvas, row.Right() - 260, row.CentreY() - 17, TrC("status", g.report->status), ps5compat::Kind(g.report->status), 34);
+			}
 		}
 		canvas.PopOffset();
 		canvas.PopClip();
@@ -934,7 +972,7 @@ namespace ps5shell
 		else
 		{
 			// where in the list the page is: a thin bar at the right, while it has more than is seen
-			const float content = total * kListPitch;
+			const float content = IsWiiU() ? std::ceil((float)total / kWiiUColumns) * kWiiUTilePitch : total * kListPitch;
 			if (total > 0 && content > view + 1 && view > 80)
 			{
 				const float seen = std::clamp(scroll + viewTop - listTop, 0.0f, content - view);
