@@ -49,10 +49,10 @@ HEAVY = [os.path.join(d, "seguibl.ttf") for d in FONT_DIRS] + ["/usr/share/fonts
 # the tagline: Segoe UI Semibold from Windows, else the launcher's own Lexend at its semibold weight
 LEXEND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "Lexend[wght].ttf")
 SEMIBOLD = [os.path.join(d, "seguisb.ttf") for d in FONT_DIRS] + [LEXEND, "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
-NAME = "Playtendoh"
-HEAD, TAIL = "Play", "tendoh"  # the name's two faces' parts
+NAME = "Wii U"
+HEAD, TAIL = "Wii", "U"  # the name's two faces' parts
 TAIL_FONTS = []  # --tail-font
-TAGLINE = "An all-in-one emulator for PS5"
+TAGLINE = ""
 TAIL_SCALE, TAIL_WIDTH = 0.75, 0.85  # tendoh beside Play (the owner's): its size and its width
 TRACKING = 0.025  # each letter this much of the name's size closer to the last than its face sets it
 JOIN = 0.09  # and tendoh's t this much further from Play's y, which would otherwise touch it
@@ -329,25 +329,33 @@ def lockup(size, scale, centre_y):
 
 
 def picture():
-    """pic0: the banner's lockup three times its size, above the screen's middle."""
-    centre_y = 864
-    image = ground(W, H, centre_y)
-    return Image.alpha_composite(image, lockup((W, H), 3, centre_y)).convert("RGB")
+    """An intentionally empty, sky-blue Wii U HOME Menu background."""
+    x = np.linspace(0.0, 1.0, W)[None, :]
+    y = np.linspace(0.0, 1.0, H)[:, None]
+    glow = np.clip(1.0 - np.sqrt(((x - 0.36) / 0.9) ** 2 + ((y - 0.28) / 0.85) ** 2), 0.0, 1.0)
+    rgb = np.empty((H, W, 3), dtype=np.uint8)
+    rgb[:, :, 0] = np.clip(191 + 31 * glow - 10 * y, 0, 255)
+    rgb[:, :, 1] = np.clip(226 + 20 * glow - 16 * y, 0, 255)
+    rgb[:, :, 2] = np.clip(244 + 10 * glow - 8 * y, 0, 255)
+    return Image.fromarray(rgb, "RGB")
 
 
 def tile():
-    """icon0: the mark over the name."""
+    """A PS5 tile with a clear white Wii U wordmark on Wii U blue."""
     size = 512
-    image = ground(size, size, 190)
-    logo = mark(318)
-    layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    layer.alpha_composite(logo, ((size - logo.width) // 2, 34))
-    name_size = 112
-    while name_size > 8 and wordmark(name_size)[0] > 380:
-        name_size -= 1
-    name_width, _, descent, name = wordmark(name_size)
-    name(layer, (size - name_width) / 2, min(448, size - 28 - descent))
-    return Image.alpha_composite(image, shadowed(layer, 4, 0.5, 2)).convert("RGB")
+    x = np.linspace(0.0, 1.0, size)[None, :]
+    y = np.linspace(0.0, 1.0, size)[:, None]
+    glow = np.clip(1.0 - np.sqrt(((x - 0.28) / 0.9) ** 2 + ((y - 0.2) / 0.85) ** 2), 0.0, 1.0)
+    rgb = np.empty((size, size, 3), dtype=np.uint8)
+    rgb[:, :, 0] = np.clip(18 + 20 * glow, 0, 255)
+    rgb[:, :, 1] = np.clip(116 + 48 * glow - 22 * y, 0, 255)
+    rgb[:, :, 2] = np.clip(190 + 48 * glow - 20 * y, 0, 255)
+    image = Image.fromarray(rgb, "RGB").convert("RGBA")
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((34, 34, 478, 478), radius=94, outline=(255, 255, 255, 150), width=3)
+    name_width, ascent, descent, name = wordmark(112)
+    name(image, (size - name_width) / 2, 256 + (ascent - descent) / 2)
+    return image.convert("RGB")
 
 
 def name_alone():
@@ -471,6 +479,8 @@ def main():
     error = np.sqrt(np.mean((decoded.astype(np.float64) - rgb) ** 2))
     print(f"pic0.dds: BC7, {len(blocks)} bytes, RMS error {error:.2f}")
     write_dds(os.path.join(out, "pic0.dds"), blocks)
+    write_dds(os.path.join(out, "pic1.dds"), blocks)
+    write_dds(os.path.join(out, "pic01.dds"), blocks)
     if len(args) == 2:
         Image.fromarray(decoded, "RGB").save(args[1])
     tile().save(os.path.join(out, "icon0.png"))
