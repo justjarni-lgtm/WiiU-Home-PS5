@@ -2066,6 +2066,16 @@ namespace ps5shell
 		const float side = m_sideMix.Value(m_now);
 		const Box screen{0, 0, 1920, 1080};
 		canvas.PushAlpha(side);
+		// A dedicated Wii U menu backdrop: bright blue sky-to-water gradient and a soft
+		// central glow, rather than the generic dark game-art launcher backdrop.
+		if (IsWiiU() && m_screen == ScreenId::Library)
+		{
+			canvas.LinearGradient(screen, 0, 0xffd8eff9, 0xff91c7e4, 0, 0, 0, 1080);
+			canvas.RadialGradient(screen, 0, 0xfff8fdff, 0x00f8fdff, 960, 350, 1180, 820);
+			canvas.LinearGradient({0, 0, 1920, 1080}, 0, 0x18ffffff, 0x00000000, 0, 0, 1920, 1080);
+			canvas.PopAlpha();
+			return;
+		}
 		if (Orbit() && (m_screen == ScreenId::Library || m_screen == ScreenId::Settings))
 		{
 			DrawOrbitBackdrop(canvas, m_backdropMix.Value(m_now));
