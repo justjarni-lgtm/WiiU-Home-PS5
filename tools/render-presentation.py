@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Draw Playtendoh's art: its logo with its name, as the home screen's background (sce_sys/pic0.dds),
+"""Draw Wii U's art: its logo with its name, as the home screen's background (sce_sys/pic0.dds),
 its tile (sce_sys/icon0.png) and the README's banner (docs/banner.png).
 
     render-presentation.py [--title-font FONT] [--tail-font FONT] [--banner PNG] [--wordmark PNG]
@@ -9,7 +9,7 @@ its tile (sce_sys/icon0.png) and the README's banner (docs/banner.png).
 The logo is the launcher's mark at its top left (port/frontend/shell/consoles.cpp, the owner's, 4
 November 2026): a dark disc with every console's controller in a ring, in the bar's order from the
 top, and the NES pad larger in the middle (where the launcher shows the open side's). The
-name, Playtendoh, is beside it on the banner and the background, over the tagline centred under it,
+name, Wii U, is beside it on the banner and the background, over the tagline centred under it,
 and under it on the square tile; all of it on the launcher's ink. The name is one word in two faces
 (the owner's, 3 November 2026): "Play" in the PlayStation logo's lettering (--title-font), "tendoh"
 in a Nintendo-like face (--tail-font) at three quarters of the size at which its d would stand as tall
