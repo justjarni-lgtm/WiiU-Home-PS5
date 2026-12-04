@@ -888,19 +888,22 @@ namespace ps5shell
 				const int rowIndex = index / kWiiUColumns, column = index % kWiiUColumns;
 				const float y = listTop + rowIndex * kWiiUTilePitch;
 				if (y - scroll > 1080 || y + 350 - scroll < 116) continue;
-				const Box tile{kSafeX + column * (tileWidth + gap), y, tileWidth, 350};
+				// Wii U channels ease forward when selected, like the original Menu's lifted tile.
 				const bool focused = !m_onBar && m_libraryZone == 2 && index == m_libraryIndex;
-				Glass(canvas, tile, 22, focused ? Surface2() : Surface(), focused ? 1.0f : 0.72f);
-				if (focused) Focus(tile, 22);
-				if (index < offset)
-				{
-					canvas.Text(Style({23, ui::Weight::SemiBold, 1.0f}), tile.x + 18, tile.y + 150, Tr("Play from your 3DS"), kText, tile.w - 36, 2);
-					continue;
-				}
 				Game& g = m_games[m_shelf[index - offset]];
-				const Box cover = CoverBox(g, tile.CentreX() - 112, tile.y + 306, 270, 224);
-				DrawCover(canvas, g, cover.Offset((224 - cover.w) * 0.5f, 0), focused, 0);
-				canvas.Text(Style({21, ui::Weight::SemiBold, 1.0f}), tile.x + 14, tile.Bottom() - 36, g.entry.game.name, kText, tile.w - 28, 1);
+				const float mix = FocusMix(FocusKey(g.entry.game.path.string(), (uint64_t)m_side + 301), focused);
+				const float scale = 1.0f + 0.035f * mix;
+				const float width = tileWidth * scale, height = 350.0f * scale;
+				const Box tile{kSafeX + column * (tileWidth + gap) - (width - tileWidth) * 0.5f,
+					y - (height - 350.0f) * 0.5f, width, height};
+				Glass(canvas, tile, 22, focused ? Surface2() : Surface(), focused ? 1.0f : 0.72f);
+				if (focused || mix > 0.002f) Focus(tile, 22);
+				const float artHeight = 270.0f * scale;
+				const Box cover = CoverBox(g, tile.CentreX() - 112.0f * scale,
+					tile.y + 306.0f * scale, artHeight, 224.0f * scale);
+				DrawCover(canvas, g, cover.Offset((224.0f * scale - cover.w) * 0.5f, 0), focused, 0);
+				canvas.Text(Style({21, ui::Weight::SemiBold, 1.0f}), tile.x + 14,
+					tile.Bottom() - 36.0f * scale, g.entry.game.name, kText, tile.w - 28, 1);
 			}
 		}
 		else
