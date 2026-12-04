@@ -1581,7 +1581,7 @@ namespace ps5shell
 			for (int i = 0; i < kSides; i++)
 				if (SideShown(BarSide(i)))
 					ring.push_back(i);
-			if (m_tab == ScreenId::Library)
+			if (m_tab == ScreenId::Library && !IsWiiU())
 				ring.push_back(kTimelineBar);
 			const int count = (int)ring.size();
 			const int now = m_timelineStop ? kTimelineBar : BarIndex(m_side);
@@ -1657,7 +1657,8 @@ namespace ps5shell
 				for (int i = 0; i < kSides; i++)
 					if (SideShown(BarSide(i)))
 						stops.push_back(i);
-				stops.push_back(kTimelineBar);
+				if (!IsWiiU())
+					stops.push_back(kTimelineBar);
 			}
 			stops.push_back(kSides);
 			stops.push_back(kSides + 1);
@@ -1793,9 +1794,12 @@ namespace ps5shell
 					anchor = shown;
 				order[shown++] = i;
 			}
-			if (anchorBar == kTimelineBar)
-				anchor = shown;
-			order[shown++] = kTimelineBar;
+			if (!IsWiiU())
+			{
+				if (anchorBar == kTimelineBar)
+					anchor = shown;
+				order[shown++] = kTimelineBar;
+			}
 			const bool round = shown > kAtOnce;
 			const float loop = shown * kPitch;
 			const float target = anchor * kPitch;
