@@ -79,7 +79,9 @@ namespace ps5shell
 
 	int Shell::LibraryFilters() const
 	{
-		return (IsWiiU() && m_status.coreReady ? 4 : 3) + (HiddenFilter() >= 0 ? 1 : 0);
+		// The Wii U Menu is a channel grid, not the shared multi-system library's filter shelf.
+		if (IsWiiU()) return 0;
+		return 3 + (HiddenFilter() >= 0 ? 1 : 0);
 	}
 
 	// Hidden, after the others while the side has a game hidden (from the game menu); -1 when it has none
@@ -93,6 +95,7 @@ namespace ps5shell
 
 	int Shell::LibraryFilter() const
 	{
+		if (IsWiiU()) return 0;
 		const int filter = m_settings.ui.libraryFilter[SideIndex()];
 		return m_settings.ui.libraryFilters && filter < LibraryFilters() ? filter : 0;
 	}
@@ -122,7 +125,7 @@ namespace ps5shell
 
 	int Shell::LibraryTop() const
 	{
-		if (IsWiiU()) return m_settings.ui.libraryFilters ? 1 : 2;
+		if (IsWiiU()) return 2;
 		return !m_recent.empty() ? 0 : m_settings.ui.libraryFilters ? 1 : 2;
 	}
 
@@ -640,7 +643,7 @@ namespace ps5shell
 		const int side = SideIndex();
 		const int offset = ArticTiles();
 		const int total = (int)m_shelf.size() + offset;
-		const bool recent = !IsWiiU() && !m_recent.empty(), filters = m_settings.ui.libraryFilters;
+		const bool recent = !IsWiiU() && !m_recent.empty(), filters = !IsWiiU() && m_settings.ui.libraryFilters;
 		m_libraryZone = std::max(m_libraryZone, LibraryTop());
 		const float headTop = recent ? 590.0f : 132.0f, filterTop = headTop + 58, listTop = filterTop + (filters ? 76 : 8);
 		const int game = LibraryGame();
@@ -765,17 +768,18 @@ namespace ps5shell
 
 		// the Library: its heading and count, Sort and Search at the right
 		const std::string& collection = m_libraryCollection[side];
-		const ui::TextBlock title = canvas.Text(heading, kSafeX, headTop, collection.empty() ? std::string(TrC("tab", "Library")) : collection, kText, 600, 1);
+		const ui::TextBlock title = canvas.Text(heading, kSafeX, headTop, IsWiiU() ? std::string(Tr("Wii U Menu")) : collection.empty() ? std::string(TrC("tab", "Library")) : collection, kText, 600, 1);
 		const int listed = (int)std::count_if(m_games.begin(), m_games.end(), [&](const Game& g) {
 			return !g.entry.hidden && ps5collections::Matches(g.entry, collection);
 		}); // as All counts them
 		// tr: how many games the Library has
-		const ui::TextBlock count = canvas.Text(tool, kSafeX + title.width + 24, headTop + 9, TrP(listed, "{0} game", "{0} games"), Tertiary(), 300, 1);
-		if (m_scanning)
+		const ui::TextBlock count = IsWiiU() ? ui::TextBlock{} : canvas.Text(tool, kSafeX + title.width + 24, headTop + 9, TrP(listed, "{0} game", "{0} games"), Tertiary(), 300, 1);
+		if (!IsWiiU() && m_scanning)
 			canvas.Text(Style(kCaptionStyle), kSafeX + title.width + 24 + count.width + 24, headTop + 11, Tr("Looking for new games…"), Tertiary(), 360, 1);
-		else if (m_status.lastLook[side])
+		else if (!IsWiiU() && m_status.lastLook[side])
 			// tr: the Library's list is the one found on the network share last time (#75); Look for games now is in Settings > Game files
 			canvas.Text(Style(kCaptionStyle), kSafeX + title.width + 24 + count.width + 24, headTop + 11, Tr("From the last search"), Tertiary(), 360, 1);
+		if (!IsWiiU())
 		{
 			float right = 1920 - kSafeX;
 			const ui::TextBlock search = m_fonts.Layout(tool, m_search.empty() ? std::string(Tr("Search")) : TrF("Search: {0}", m_search));
@@ -790,7 +794,7 @@ namespace ps5shell
 		}
 
 		// the filters, with their counts (Settings > Launcher)
-		if (filters)
+		if (filters && !IsWiiU())
 		{
 			const int64_t added = std::time(nullptr) - 30 * 86400;
 			const int hidden = HiddenFilter();
