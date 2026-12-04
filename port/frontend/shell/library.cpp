@@ -779,6 +779,20 @@ namespace ps5shell
 		else if (!IsWiiU() && m_status.lastLook[side])
 			// tr: the Library's list is the one found on the network share last time (#75); Look for games now is in Settings > Game files
 			canvas.Text(Style(kCaptionStyle), kSafeX + title.width + 24 + count.width + 24, headTop + 11, Tr("From the last search"), Tertiary(), 360, 1);
+		if (IsWiiU())
+		{
+			// The Wii U Menu's clock and date sit above the channel grid.
+			const std::time_t now = std::time(nullptr);
+			std::tm local{};
+			if (localtime_r(&now, &local))
+			{
+				char clock[16]{}, date[32]{};
+				std::strftime(clock, sizeof(clock), "%H:%M", &local);
+				std::strftime(date, sizeof(date), "%a %d %b", &local);
+				canvas.Text(Style({30, ui::Weight::SemiBold, 1.0f}), 1510, headTop - 2, clock, kText, 300, 1, ui::Align::Right);
+				canvas.Text(Style({17, ui::Weight::Medium, 1.0f}), 1510, headTop + 34, date, Secondary(), 300, 1, ui::Align::Right);
+			}
+		}
 		if (!IsWiiU())
 		{
 			float right = 1920 - kSafeX;
