@@ -1,8 +1,8 @@
 # Wii U Modern theme
 
-This is a custom Playtendoh launcher theme for a Wii U-focused setup. It keeps the existing
-Playtendoh layout and Wii U bubble motif, with a deep blue background, brighter Wii U blue accents,
-translucent blue panels and slightly rounder corners.
+A custom Playtendoh launcher theme for a Wii U-focused setup. It keeps the existing Playtendoh
+layout and Wii U bubble motif, with light grey and white surfaces, Nintendo-blue accents,
+translucent panels and rounder corners.
 
 ## Install
 
@@ -18,7 +18,8 @@ Playtendoh as before.
 
 ## Design notes
 
-- Uses the built-in `classic` theme as its base, so the existing layout and component styling remain
-  intact.
-- Keeps the Wii U's existing side motif rather than introducing a new screen or navigation model.
-- Uses the supported theme colour tokens, corner scale and motif options from `port/ui/theme.h`.
+- Uses the built-in light theme as its base, retaining the existing layout and component styling.
+- Keeps the Wii U's existing bubble motif rather than introducing a new screen or navigation model.
+- Uses supported theme colour tokens, corner scale and motif options from `port/ui/theme.h`.
+- This is a theme, not the proposed WaraWara Plaza-style home-screen redesign. That larger layout
+  needs the project owner's approval before implementation.
