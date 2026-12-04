@@ -1567,61 +1567,7 @@ namespace ps5shell
 					TrF("The launcher's colours, corners and background. Make your own as a JSON file in {0}/themes; the text below this page says how. Games and in-game menus don't change.",
 						ps5paths::Root()));
 			}
-			// EmulationStation the third once the app has it: its download is the row below, never a choice
-			// here, which changes as focus passes over it (app/esde_get.h)
-			const bool esde = ps5esde::Available();
-			std::vector<std::string> layouts{Tr("Classic"), Tr("Orbit")};
-			if (esde)
-				layouts.push_back(Tr("EmulationStation"));
-			choice("launcher", Tr("Layout"), layouts, settings.ui.emulationStation && esde ? 2 : std::clamp(settings.ui.layout, 0, 1),
-				Tr("How the Library is laid out."),
-				Tr("Classic shows one console at a time, with Recently played on top. Orbit is a dial for picking a console, with recent games in the centre. EmulationStation (ES-DE) is a separate launcher: download it on the row below to choose it here. Your games, settings and saves stay the same."));
-			{
-				// ES-DE in the app or not: its download, how it goes, and taking it out again
-				using State = ps5esdeget::Status::State;
-				const ps5esdeget::Status status = ps5esdeget::GetStatus();
-				const std::string about = TrF("EmulationStation (ES-DE) shows the same games with its own themes. It's a separate download of about {0} MB and stays through updates. Games still play here with the same settings, saves and in-game menu. Hold L1 while Playtendoh starts to use this launcher instead.", ps5esdeget::kAboutBytes >> 20);
-				std::string value;
-				switch (status.state)
-				{
-				case State::Finding: value = Tr("Asking GitHub…"); break;
-				case State::Downloading:
-					value = status.total ? TrF("Downloading: {0}", Percent((int)(status.received * 100 / status.total))) : std::string(Tr("Downloading…"));
-					break;
-				case State::Verifying: value = Tr("Checking the download…"); break;
-				case State::Installing: value = Tr("Installing…"); break;
-				case State::Failed: value = status.message; break;
-				default: value = esde ? std::string(Tr("Hold Cross to remove")) : TrF("Hold Cross to download · {0} MB", ps5esdeget::kAboutBytes >> 20);
-				}
-				if (status.state == State::Failed)
-					value += "  ·  " + std::string(esde ? Tr("Hold Cross to remove") : Tr("Hold Cross to try again"));
-				// held, so passing over it or a press by mistake starts nothing; Cross stops a download under way
-				action(ps5esdeget::Busy() ? Kind::Action : Kind::Hold, "esde-get", Tr("EmulationStation"), value,
-					esde ? Tr("Installed. Choose it as the Layout above.") : Tr("A separate launcher, as a download."), about);
-			}
-			// the sides the bar offers: any mix, at least one, in its order
-			std::string shown;
-			for (System side : kBarOrder)
-				if (SideShown(side))
-					shown += (shown.empty() ? "" : " · ") + std::string(SideTitle(side));
-			// tr: Settings > Launcher: a row that opens which sides the bar shows (Wii U, Switch, DS, 3DS)
-			sub("sides", Tr("Systems"), shown, Tr("Which systems the bar shows."),
-				Tr("Choose which systems the bar shows. Hidden systems keep their games and settings. At least one stays on."));
-			for (int index = ps5retro::kFirst; index < kSides; index++)
-			{
-				const auto extra = (System)index;
-				toggle((std::string("side-") + ps5launcher::SideName(extra)).c_str(), SideTitle(extra), SideShown(extra), Tr("This system's games, in the bar."), Tr("Show this system in the bar. Hidden systems keep their games and settings. At least one stays on."));
-			}
-			toggle("side-wiiu", Tr("Wii U"), SideShown(System::WiiU), Tr("Wii U games, in the bar."),
-				Tr("Show the Wii U in the bar. Hidden systems keep their games and settings. At least one stays on."));
-			// in the bar's order: Wii U, Switch, DS, 3DS
-			toggle("side-switch", Tr("Switch"), SideShown(System::Switch), Tr("Switch games, in the bar."),
-				Tr("Show the Switch in the bar. Hidden systems keep their games and settings. At least one stays on."));
-			toggle("side-ds", Tr("DS"), SideShown(System::Nds), Tr("DS games, in the bar."),
-				Tr("Show the DS in the bar. Hidden systems keep their games and settings. At least one stays on."));
-			toggle("side-3ds", Tr("3DS"), SideShown(System::N3ds), Tr("3DS games, in the bar."),
-				Tr("Show the 3DS in the bar. Hidden systems keep their games and settings. At least one stays on."));
-			endSub();
+
 			toggle("boxart3d", Tr("3D box art"), settings.ui.boxArt3d, Tr("Covers as boxes, with a spine."),
 				Tr("Each cover drawn as its box, turned a little, with its spine. Off: flat covers."));
 			toggle("pictures", Tr("Game pictures behind menus"), settings.ui.gamePictures, Tr("The selected game's cover, blurred, behind the menus."),
