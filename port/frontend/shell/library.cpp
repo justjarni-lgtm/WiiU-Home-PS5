@@ -911,14 +911,14 @@ namespace ps5shell
 				const bool focused = !m_onBar && m_libraryZone == 2 && index == m_libraryIndex;
 				Game& g = m_games[m_shelf[index - offset]];
 				const float mix = FocusMix(FocusKey(g.entry.game.path.string(), (uint64_t)m_side + 301), focused);
-				const float scale = 1.0f + 0.025f * mix;
+				const float scale = 1.0f + 0.075f * mix;
 				const float width = tileWidth * scale, height = 220.0f * scale;
 				const Box tile{kSafeX + column * (tileWidth + gap) - (width - tileWidth) * 0.5f,
 					y - (height - 220.0f) * 0.5f, width, height};
-				canvas.Rect(tile.Offset(0, 5), 15.0f, 0x220b3550);
-				canvas.LinearGradient(tile, 15.0f, 0xfffcfeff, 0xffe7f1f7, tile.x, tile.y, tile.x, tile.Bottom());
+				canvas.Rect(tile.Offset(0, focused ? 9.0f : 5.0f), 15.0f, focused ? 0x3a0b3550 : 0x220b3550);
+				canvas.LinearGradient(tile, 15.0f, focused ? 0xffffffff : 0xfffcfeff, focused ? 0xfff4fbff : 0xffe7f1f7, tile.x, tile.y, tile.x, tile.Bottom());
 				if (focused || mix > 0.002f)
-					canvas.Ring(tile, 15.0f, focused ? 4.0f : 2.0f, focused ? 0xff20a9e8 : 0x883caddd);
+					canvas.Ring(tile, 15.0f, focused ? 5.0f : 2.0f, focused ? 0xff16a8e8 : 0x883caddd);
 				const std::string iconPath = IconOf(g);
 				const ui::Picture* channel = iconPath.empty() ? nullptr : &m_images->Get(iconPath);
 				const float iconSize = 132.0f * scale;
