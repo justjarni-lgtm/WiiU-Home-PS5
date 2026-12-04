@@ -19,6 +19,10 @@ and Cemu launching remain in place. Other systems keep their existing library la
 Hiding other sides changes what the launcher shows; it does not remove their emulator files from
 the installation. The Wii U games and Cemu setup remain managed by Playtendoh as before.
 
+## Build verification
+
+Every push runs the repository's PC test workflow, including a C++ syntax check of the frontend shell files. This is a compile check, not a complete PS5 package build; an installable ShadowPlus package still requires the PS5 build and packaging steps in the project Makefile.
+
 ## Design notes
 
 - Uses the built-in light theme as its base and supported theme tokens from `port/ui/theme.h`.
