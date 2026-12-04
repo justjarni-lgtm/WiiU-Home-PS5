@@ -200,9 +200,11 @@ namespace ps5shell
 			side = SideName(m_status.autoLaunchSide);
 			ps5log::Line("[launcher] a home screen tile's game, on the {} side: {}", SideTitle(m_status.autoLaunchSide), m_status.autoLaunch);
 		}
-		m_side = ps5launcher::SideNamed(side);
-		if (!SideShown(m_side) && m_status.autoLaunch.empty())
-			m_side = FirstShownSide();
+		// Dedicated Wii U build: do not restore or select another console.
+		m_settings.ui.sides = 1;
+		m_settings.ui.layout = 0;
+		m_settings.ui.emulationStation = false;
+		m_side = System::WiiU;
 		// a version this console has not run before: What's new, once, before anything else (a home screen
 		// tile's game starts at once instead, and What's new waits for the next start), then an update's new
 		// options. A first start has nothing new to it: its setup instead (firststart.cpp)
@@ -280,6 +282,8 @@ namespace ps5shell
 			Toast(Tr("The folders have moved"));
 		// (an install from before is given its folders at the start itself now, main_ps5.cpp: nothing to offer)
 		ps5log::Line("[ui] the new launcher is up in {:.0f} ms", (host.clock() - started) * 1000);
+		// Original Wii U-inspired boot card before the library accepts input.
+		m_wiiuBootAt = m_screen == ScreenId::Library ? m_now : -1;
 
 		while (!m_done && !m_failed)
 			Frame();
@@ -547,6 +551,8 @@ namespace ps5shell
 
 	void Shell::Update(const ui::Actions& actions)
 	{
+		if (m_wiiuBootAt >= 0 && m_now - m_wiiuBootAt < 2.7)
+			return;
 		if (m_launch.active)
 		{
 			if (m_now - m_launch.at > kLaunchSeconds + 0.25)
@@ -651,6 +657,19 @@ namespace ps5shell
 		if (overlay)
 			GlassBackdrop(canvas, 1);
 		DrawOverlays(canvas);
+		if (m_wiiuBootAt >= 0 && m_now - m_wiiuBootAt < 2.7)
+		{
+			const float elapsed = (float)(m_now - m_wiiuBootAt);
+			const float alpha = std::clamp(std::min(elapsed / 0.22f, (2.7f - elapsed) / 0.35f), 0.0f, 1.0f);
+			canvas.PushAlpha(alpha);
+			const Box screen{0, 0, 1920, 1080};
+			canvas.Rect(screen, 0, 0xff07152d);
+			canvas.RadialGradient(screen, 0, 0xff1768a8, 0x001768a8, 960, 440, 900, 760);
+			canvas.Ring({770, 330, 380, 380}, 190, 3, 0x55ffffff);
+			canvas.Text(Style({112, ui::Weight::Bold, 1.0f}), 0, 452, "Wii U", 0xffffffff, 1920, 1, ui::Align::Centre);
+			canvas.Text(Style({20, ui::Weight::Medium, 2.0f}), 0, 586, "HOME MENU", 0xbfe8f7ff, 1920, 1, ui::Align::Centre);
+			canvas.PopAlpha();
+		}
 		m_drawing = nullptr;
 	}
 
