@@ -200,10 +200,14 @@ namespace ps5shell
 			side = SideName(m_status.autoLaunchSide);
 			ps5log::Line("[launcher] a home screen tile's game, on the {} side: {}", SideTitle(m_status.autoLaunchSide), m_status.autoLaunch);
 		}
-		// Dedicated Wii U build: do not restore or select another console.
+		// Dedicated Wii U build: do not restore or select another console or alternate front end.
 		m_settings.ui.sides = 1;
 		m_settings.ui.layout = 0;
 		m_settings.ui.emulationStation = false;
+		m_settings.ui.setupDone = true;
+		m_settings.ui.layoutChosen = true;
+		m_settings.ui.lastVersion = PS5CEMU_VERSION;
+		m_settings.ui.reportsAsked = true;
 		m_side = System::WiiU;
 		// a version this console has not run before: What's new, once, before anything else (a home screen
 		// tile's game starts at once instead, and What's new waits for the next start), then an update's new
