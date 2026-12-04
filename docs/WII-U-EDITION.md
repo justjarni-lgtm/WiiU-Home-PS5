@@ -1,8 +1,8 @@
 # Wii U Modern theme
 
-A custom Playtendoh launcher theme for a Wii U-focused setup. It keeps the existing Playtendoh
-layout and Wii U bubble motif, with light grey and white surfaces, Nintendo-blue accents,
-translucent panels and rounder corners.
+A Wii U-focused Playtendoh edition with a light, blue-accented theme and a dedicated cover-tile
+layout for the Wii U games library. It is the games menu only, not a WaraWara Plaza or launcher
+home-screen redesign.
 
 ## Install
 
@@ -12,14 +12,16 @@ translucent panels and rounder corners.
 4. To keep the launcher focused on Wii U, open **Settings > Launcher > Sides** and hide every
    system except **Wii U**.
 
-The theme changes appearance only. Hiding other sides changes what the launcher shows; it does not
-remove their emulator files from the installation. The Wii U games and Cemu setup remain managed by
-Playtendoh as before.
+The Wii U library shows four cover tiles per row. Use the D-pad to move between games, Cross to
+launch, and Options for a game's existing menu. Search, sorting, filters, favourites, collections,
+and Cemu launching remain in place. Other systems keep their existing library layout.
+
+Hiding other sides changes what the launcher shows; it does not remove their emulator files from
+the installation. The Wii U games and Cemu setup remain managed by Playtendoh as before.
 
 ## Design notes
 
-- Uses the built-in light theme as its base, retaining the existing layout and component styling.
-- Keeps the Wii U's existing bubble motif rather than introducing a new screen or navigation model.
-- Uses supported theme colour tokens, corner scale and motif options from `port/ui/theme.h`.
-- This is a theme, not the proposed WaraWara Plaza-style home-screen redesign. That larger layout
-  needs the project owner's approval before implementation.
+- Uses the built-in light theme as its base and supported theme tokens from `port/ui/theme.h`.
+- The Wii U-only tile shelf reuses the existing cover-art loader, game filtering, focus treatment,
+  game menu and launch path; other systems are unchanged.
+- Keeps the Wii U's existing bubble motif and does not add a separate launcher home screen.
