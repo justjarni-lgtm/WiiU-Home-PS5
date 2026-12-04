@@ -44,8 +44,8 @@ namespace ps5shell
 		constexpr int kRecentMost = 8;
 		constexpr float kRecentTop = 224, kRecentHeight = 300, kRecentGap = 24;
 		constexpr float kListPitch = 104;
-		constexpr int kWiiUColumns = 4;
-		constexpr float kWiiUTilePitch = 386.0f;
+		constexpr int kWiiUColumns = 6;
+		constexpr float kWiiUTilePitch = 252.0f;
 
 		int StatusRank(const ps5compat::Report* report)
 		{
@@ -656,7 +656,7 @@ namespace ps5shell
 			target = 0;
 		else
 		{
-			const float rowTop = listTop + (IsWiiU() ? (m_libraryIndex / kWiiUColumns) * kWiiUTilePitch : m_libraryIndex * kListPitch), rowBottom = rowTop + (IsWiiU() ? 350.0f : kListPitch - 12);
+			const float rowTop = listTop + (IsWiiU() ? (m_libraryIndex / kWiiUColumns) * kWiiUTilePitch : m_libraryIndex * kListPitch), rowBottom = rowTop + (IsWiiU() ? 220.0f : kListPitch - 12);
 			if (rowBottom - target > 960)
 				target = rowBottom - 960;
 			if (rowTop - target < 196)
@@ -899,38 +899,39 @@ namespace ps5shell
 					filter ? Tr("All shows every game.") : Tr("No games yet. See Settings > Game files."),
 					Secondary(), 1200, 2);
 			}
-			const float gap = 22.0f;
-			const float tileWidth = (1920.0f - 2 * kSafeX - 3 * gap) / kWiiUColumns;
+			// The Wii U reference is a light, compact channel launcher: square icon tiles,
+			// generous gutters and short captions, not oversized modern cover-art cards.
+			const float gap = 18.0f;
+			const float tileWidth = (1920.0f - 2 * kSafeX - (kWiiUColumns - 1) * gap) / kWiiUColumns;
 			for (int index = 0; index < total; index++)
 			{
 				const int rowIndex = index / kWiiUColumns, column = index % kWiiUColumns;
 				const float y = listTop + rowIndex * kWiiUTilePitch;
-				if (y - scroll > 1080 || y + 350 - scroll < 116) continue;
-				// Wii U channels ease forward when selected, like the original Menu's lifted tile.
+				if (y - scroll > 1080 || y + 220 - scroll < 116) continue;
 				const bool focused = !m_onBar && m_libraryZone == 2 && index == m_libraryIndex;
 				Game& g = m_games[m_shelf[index - offset]];
 				const float mix = FocusMix(FocusKey(g.entry.game.path.string(), (uint64_t)m_side + 301), focused);
-				const float scale = 1.0f + 0.035f * mix;
-				const float width = tileWidth * scale, height = 350.0f * scale;
+				const float scale = 1.0f + 0.025f * mix;
+				const float width = tileWidth * scale, height = 220.0f * scale;
 				const Box tile{kSafeX + column * (tileWidth + gap) - (width - tileWidth) * 0.5f,
-					y - (height - 350.0f) * 0.5f, width, height};
-				Glass(canvas, tile, 22, focused ? Surface2() : Surface(), focused ? 1.0f : 0.72f);
-				if (focused || mix > 0.002f) Focus(tile, 22);
-				// Cemu's per-title icon is the Wii U channel artwork; box art is only the fallback.
+					y - (height - 220.0f) * 0.5f, width, height};
+				canvas.Rect(tile.Offset(0, 5), 15.0f, 0x220b3550);
+				canvas.LinearGradient(tile, 15.0f, 0xfffcfeff, 0xffe7f1f7, tile.x, tile.y, tile.x, tile.Bottom());
+				if (focused || mix > 0.002f)
+					canvas.Ring(tile, 15.0f, focused ? 4.0f : 2.0f, focused ? 0xff20a9e8 : 0x883caddd);
 				const std::string iconPath = IconOf(g);
 				const ui::Picture* channel = iconPath.empty() ? nullptr : &m_images->Get(iconPath);
-				const Box iconBox{tile.CentreX() - 100.0f * scale, tile.y + 34.0f * scale,
-					200.0f * scale, 200.0f * scale};
+				const float iconSize = 132.0f * scale;
+				const Box iconBox{tile.CentreX() - iconSize * 0.5f, tile.y + 17.0f * scale, iconSize, iconSize};
 				if (channel && channel->texture && channel->width > 0 && channel->height > 0)
-					canvas.ImageCover(channel->texture, channel->width, channel->height, iconBox, 14.0f * scale);
+					canvas.ImageCover(channel->texture, channel->width, channel->height, iconBox, 9.0f * scale);
 				else
 				{
-					const Box cover = CoverBox(g, tile.CentreX() - 112.0f * scale,
-						tile.y + 306.0f * scale, 270.0f * scale, 224.0f * scale);
-					DrawCover(canvas, g, cover.Offset((224.0f * scale - cover.w) * 0.5f, 0), focused, 0);
+					const Box cover = CoverBox(g, iconBox.x, iconBox.Bottom(), iconSize, iconSize);
+					DrawCover(canvas, g, cover.Offset((iconSize - cover.w) * 0.5f, 0), focused, 0);
 				}
-				canvas.Text(Style({21, ui::Weight::SemiBold, 1.0f}), tile.x + 14,
-					tile.Bottom() - 36.0f * scale, g.entry.game.name, kText, tile.w - 28, 1);
+				canvas.Text(Style({18, ui::Weight::SemiBold, 1.0f}), tile.x + 10,
+					tile.Bottom() - 48.0f * scale, g.entry.game.name, 0xff17364d, tile.w - 20, 2, ui::Align::Centre);
 			}
 		}
 		else
