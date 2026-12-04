@@ -669,9 +669,19 @@ namespace ps5shell
 			const Box screen{0, 0, 1920, 1080};
 			canvas.Rect(screen, 0, 0xff07152d);
 			canvas.RadialGradient(screen, 0, 0xff1768a8, 0x001768a8, 960, 440, 900, 760);
+			const float phase = elapsed * 1.55f;
 			canvas.Ring({770, 330, 380, 380}, 190, 3, 0x55ffffff);
+			canvas.Ring({792, 352, 336, 336}, 168, 1.5f, 0x28ffffff);
+			// Three light points orbit the Wii U mark during the boot transition.
+			for (int dot = 0; dot < 3; dot++)
+			{
+				const float angle = phase + dot * 2.0943951f;
+				const float cx = 960.0f + std::cos(angle) * 190.0f;
+				const float cy = 520.0f + std::sin(angle) * 190.0f;
+				canvas.Rect({cx - 6, cy - 6, 12, 12}, 6, 0xdfffffff);
+			}
 			canvas.Text(Style({112, ui::Weight::Bold, 1.0f}), 0, 452, "Wii U", 0xffffffff, 1920, 1, ui::Align::Centre);
-			canvas.Text(Style({20, ui::Weight::Medium, 2.0f}), 0, 586, "HOME MENU", 0xbfe8f7ff, 1920, 1, ui::Align::Centre);
+			canvas.Text(Style({20, ui::Weight::Medium, 2.0f}), 0, 586, "Wii U MENU", 0xbfe8f7ff, 1920, 1, ui::Align::Centre);
 			canvas.PopAlpha();
 		}
 		m_drawing = nullptr;
