@@ -39,6 +39,6 @@ def dds_rgba(image):
     header+=struct.pack("<5I",0x1000,0,0,0,0)
     return b"DDS "+header+struct.pack("<5I",28,3,0,1,0)+raw
 payload=dds_rgba(background)
-for name in ("pic0.dds","pic01.dds"):
+for name in ("pic0.dds","pic1.dds","pic01.dds"):
     (SYS/name).write_bytes(payload)
 print("Generated Wii U icon0.png and blank-menu pic0.dds/pic01.dds")
